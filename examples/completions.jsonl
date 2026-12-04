@@ -1,0 +1,20 @@
+{"task_id": "fizzbuzz", "completion": "def fizzbuzz(n):\n    if n % 15 == 0:\n        return 'FizzBuzz'\n    if n % 3 == 0:\n        return 'Fizz'\n    if n % 5 == 0:\n        return 'Buzz'\n    return str(n)\n"}
+{"task_id": "fizzbuzz", "completion": "def fizzbuzz(n):\n    return ('Fizz' * (n % 3 == 0) + 'Buzz' * (n % 5 == 0)) or str(n)\n"}
+{"task_id": "reverse_words", "completion": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))\n"}
+{"task_id": "reverse_words", "completion": "def reverse_words(s):\n    return ' '.join(s.split()[::-1])\n"}
+{"task_id": "is_palindrome", "completion": "def is_palindrome(s):\n    cleaned = [c.lower() for c in s if c.isalnum()]\n    return cleaned == cleaned[::-1]\n"}
+{"task_id": "is_palindrome", "completion": "def is_palindrome(s):\n    return s == s[::-1]\n"}
+{"task_id": "two_sum", "completion": "def two_sum(nums, target):\n    seen = {}\n    for j, x in enumerate(nums):\n        if target - x in seen:\n            return seen[target - x], j\n        seen[x] = j\n"}
+{"task_id": "two_sum", "completion": "def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return i, j\n"}
+{"task_id": "fibonacci", "completion": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}
+{"task_id": "fibonacci", "completion": "def fib(n):\n    a, b = 1, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"}
+{"task_id": "balanced_brackets", "completion": "def is_balanced(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for c in s:\n        if c in '([{':\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n"}
+{"task_id": "balanced_brackets", "completion": "def is_balanced(s):\n    return all(s.count(o) == s.count(c) for o, c in ['()', '[]', '{}'])\n"}
+{"task_id": "run_length_encoding", "completion": "from itertools import groupby\n\ndef rle(s):\n    return ''.join(f'{len(list(g))}{k}' for k, g in groupby(s))\n"}
+{"task_id": "run_length_encoding", "completion": "def rle(s):\n    out = []\n    for c in s:\n        if out and out[-1][1] == c:\n            out[-1][0] += 1\n        else:\n            out.append([1, c])\n    return ''.join(f'{n}{c}' for n, c in out)\n"}
+{"task_id": "merge_intervals", "completion": "def merge(intervals):\n    out = []\n    for start, end in sorted(intervals):\n        if out and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n"}
+{"task_id": "merge_intervals", "completion": "def merge(intervals):\n    out = []\n    for start, end in intervals:\n        if out and start <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], end)\n        else:\n            out.append([start, end])\n    return out\n"}
+{"task_id": "roman_to_int", "completion": "def roman_to_int(s):\n    v = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for a, b in zip(s, s[1:] + ' '):\n        total += -v[a] if v[a] < v.get(b, 0) else v[a]\n    return total\n"}
+{"task_id": "roman_to_int", "completion": "def roman_to_int(s):\n    v = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    return sum(v[c] for c in s)\n"}
+{"task_id": "word_frequency", "completion": "from collections import Counter\n\ndef top_word(text):\n    counts = Counter(text.lower().split())\n    return min(counts, key=lambda w: (-counts[w], w))\n"}
+{"task_id": "word_frequency", "completion": "from collections import Counter\n\ndef top_word(text):\n    return Counter(text.split()).most_common(1)[0][0]\n"}
