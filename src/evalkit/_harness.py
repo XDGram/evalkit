@@ -21,6 +21,7 @@ import builtins
 import errno
 import io
 import json
+import linecache
 import os
 import sys
 import traceback
@@ -75,12 +76,22 @@ def apply_limits(limits: dict[str, Any]) -> None:  # pragma: no cover - would ca
             sys.stderr.write(f"evalkit: could not set {name}: {exc}\n")
 
 
+def _print_user_traceback(exc: BaseException) -> None:
+    """Print the traceback minus the harness's own frame, which is pure noise."""
+    tb = exc.__traceback__
+    traceback.print_exception(type(exc), exc, tb.tb_next if tb else None)
+
+
 def execute(program: dict[str, str]) -> int:
     """Compile and run the program parts in one namespace; return an exit code."""
     compiled = []
     for part in PARTS:
+        source, filename = program.get(part, ""), f"<{part}>"
+        # Registering the source lets tracebacks show the failing line,
+        # e.g. the exact assert, instead of just a line number.
+        linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
         try:
-            compiled.append(compile(program.get(part, ""), f"<{part}>", "exec"))
+            compiled.append(compile(source, filename, "exec"))
         except (SyntaxError, ValueError):
             traceback.print_exc(limit=0)
             return EXIT_SYNTAX_ERROR
@@ -89,8 +100,8 @@ def execute(program: dict[str, str]) -> int:
     try:
         for code in compiled:
             exec(code, namespace)
-    except AssertionError:
-        traceback.print_exc()
+    except AssertionError as exc:
+        _print_user_traceback(exc)
         return EXIT_FAILED
     except MemoryError:
         sys.stderr.write("MemoryError: memory limit exceeded\n")
@@ -100,10 +111,10 @@ def execute(program: dict[str, str]) -> int:
         sys.stderr.write(f"evalkit: code under test called sys.exit({exc.code!r})\n")
         return EXIT_ERROR
     except OSError as exc:
-        traceback.print_exc()
+        _print_user_traceback(exc)
         return EXIT_RESOURCE_LIMIT if exc.errno == errno.EFBIG else EXIT_ERROR
-    except BaseException:
-        traceback.print_exc()
+    except BaseException as exc:
+        _print_user_traceback(exc)
         return EXIT_ERROR
     return EXIT_PASSED
 
