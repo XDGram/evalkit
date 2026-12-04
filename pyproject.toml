@@ -47,7 +47,7 @@ Issues = "https://github.com/XDGram/evalkit/issues"
 Changelog = "https://github.com/XDGram/evalkit/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
-path = "src/evalkit/__init__.py"
+path = "src/evalkit/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/evalkit"]
