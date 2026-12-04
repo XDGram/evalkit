@@ -84,6 +84,7 @@ markers = ["docker: needs a working Docker daemon (skipped automatically otherwi
 [tool.coverage.run]
 source = ["evalkit"]
 branch = true
+omit = ["*/__main__.py"]
 
 [tool.coverage.report]
 show_missing = true
